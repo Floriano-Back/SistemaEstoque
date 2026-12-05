@@ -1,0 +1,20 @@
+-- Active: 1796439978713@@127.0.0.1@5432@stock_db
+CREATE TABLE client(
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(100) UNIQUE NOT NULL
+);
+
+CREATE TABLE stock(
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  quantity INT NOT NULL
+); 
+
+CREATE TABLE sales(
+  id SERIAL PRIMARY KEY,
+  client_id INT REFERENCES client(id),
+  stock_id INT REFERENCES stock(id),
+  quantity INT NOT NULL,
+  order_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
