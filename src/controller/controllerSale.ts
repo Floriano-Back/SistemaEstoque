@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { repositorySale } from "../repositories/repositorySale.js";
-import { appError } from "../errors/appError.js";
+import { AppError } from "../errors/AppError.js";
 
 export const controllerSale = {
   async getAll(_req: Request, res: Response): Promise<void> {
@@ -23,7 +23,7 @@ export const controllerSale = {
       quantity > 0;
 
     if (!isValidInput) {
-      throw new appError(
+      throw new AppError(
         "Dados da venda inválidos. Informe IDs e quantidade inteiros positivos.",
         400
       );

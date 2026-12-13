@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { appError } from "../errors/appError.js";
+import { AppError } from "../errors/AppError.js";
 
 export function errorHandler(
   err: unknown,
@@ -8,8 +8,13 @@ export function errorHandler(
   _next: NextFunction
 ): void {
   // 1. Erros conhecidos da aplicação (AppError)
-  if (err instanceof appError) {
+  if (err instanceof AppError) {
     res.status(err.statusCode).json({ error: err.message });
+    return;
+  }
+
+  if (err instanceof SyntaxError && "body" in err) {
+    res.status(400).json({ error: "JSON inválido." });
     return;
   }
 
@@ -24,6 +29,11 @@ export function errorHandler(
 
     if (pgError.code === "23503") {
       res.status(400).json({ error: "Referência inválida: registro relacionado não existe." });
+      return;
+    }
+
+    if (pgError.code === "23503") {
+      res.status(409).json({ error: "Operação bloqueada: existem registros relacionados." });
       return;
     }
   }

@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { repositoryClient } from "../repositories/repositoryClient.js";
-import { appError } from "../errors/appError.js";
+import { AppError } from "../errors/AppError.js";
 
 export const controllerClient = {
   async getAll(_req: Request, res: Response): Promise<void> {
@@ -11,12 +11,12 @@ export const controllerClient = {
   async getId(req: Request, res: Response): Promise<void> {
     const id = Number(req.params.id);
     if (isNaN(id)) {
-      throw new appError("ID inválido.", 400);
+      throw new AppError("ID inválido.", 400);
     }
 
     const item = await repositoryClient.findbyId(id);
     if (!item) {
-      throw new appError("Cliente não encontrado.", 404);
+      throw new AppError("Cliente não encontrado.", 404);
     }
 
     res.status(200).json(item);
@@ -25,12 +25,12 @@ export const controllerClient = {
   async create(req: Request, res: Response): Promise<void> {
     const { name, email } = req.body;
     if (!name || !email) {
-      throw new appError("Nome e e-mail são obrigatórios.", 400);
+      throw new AppError("Nome e e-mail são obrigatórios.", 400);
     }
 
     const emailExists = await repositoryClient.findbyEmail(email);
     if (emailExists) {
-      throw new appError("E-mail já cadastrado.", 409);
+      throw new AppError("E-mail já cadastrado.", 409);
     }
 
     const client = await repositoryClient.create({ name, email });
@@ -42,12 +42,12 @@ export const controllerClient = {
     const { name, email } = req.body;
 
     if (isNaN(id) || typeof name !== "string" || !name.trim() || typeof email !== "string" || !email.trim()) {
-      throw new appError("Nome ou e-mail inválidos.", 400);
+      throw new AppError("Nome ou e-mail inválidos.", 400);
     }
 
     const updated = await repositoryClient.update(id, name.trim(), email.trim());
     if (!updated) {
-      throw new appError("Cliente não encontrado.", 404);
+      throw new AppError("Cliente não encontrado.", 404);
     }
 
     res.status(200).json(updated);
@@ -56,12 +56,12 @@ export const controllerClient = {
   async delete(req: Request, res: Response): Promise<void> {
     const id = Number(req.params.id);
     if (isNaN(id)) {
-      throw new appError("ID inválido.", 400);
+      throw new AppError("ID inválido.", 400);
     }
 
     const deleted = await repositoryClient.deletebyId(id);
     if (!deleted) {
-      throw new appError("Cliente não encontrado.", 404);
+      throw new AppError("Cliente não encontrado.", 404);
     }
 
     res.status(204).send();

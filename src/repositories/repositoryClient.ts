@@ -1,4 +1,3 @@
-import type { chai } from "vitest";
 import { pool } from "../configs/db.js";
 import { ForksPoolWorker } from "vitest/node";
 
