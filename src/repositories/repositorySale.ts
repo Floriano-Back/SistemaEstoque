@@ -1,4 +1,5 @@
 import { pool } from "../configs/db.js";
+import { appError } from "../errors/appError.js";
 
 export interface Sale {
   id: number;
@@ -26,25 +27,39 @@ export const repositorySale = {
     try {
       await client.query("BEGIN");
 
+      const clientRes = await client.query(
+        "SELECT id FROM client WHERE id = $1",
+        [input.client_id]
+      );
+      if (clientRes.rowCount === 0) {
+        throw new appError("Cliente não encontrado.", 404);
+      }
+
       const stockRes = await client.query<{ quantity: number }>(
-        "SELECT quantity FROM stock WHERE id = $1 FOR UPDATE", [input.stock_id]);
+        "SELECT quantity FROM stock WHERE id = $1 FOR UPDATE",
+        [input.stock_id]
+      );
 
       const product = stockRes.rows[0];
       if (!product) {
-        throw new Error("Produto não encontrado no estoque.");
+        throw new appError("Produto não encontrado no estoque.", 404);
       }
 
       if (product.quantity < input.quantity) {
-        throw new Error("Quantidade insuficiente em estoque.");
+        throw new appError("Quantidade insuficiente em estoque.", 409);
       }
 
       await client.query(
-        "UPDATE stock SET quantity = quantity - $1 WHERE id = $2", [input.quantity, input.stock_id]);
+        "UPDATE stock SET quantity = quantity - $1 WHERE id = $2",
+        [input.quantity, input.stock_id]
+      );
 
       const saleRes = await client.query<Sale>(
         `INSERT INTO sales (client_id, stock_id, quantity)
          VALUES ($1, $2, $3)
-         RETURNING id, client_id, stock_id, quantity, order_date`, [input.client_id, input.stock_id, input.quantity] );
+         RETURNING id, client_id, stock_id, quantity, order_date`,
+        [input.client_id, input.stock_id, input.quantity]
+      );
 
       await client.query("COMMIT");
 
@@ -53,12 +68,11 @@ export const repositorySale = {
         throw new Error("Falha ao registrar venda.");
       }
       return createdSale;
-
     } catch (error) {
       await client.query("ROLLBACK");
       throw error;
     } finally {
       client.release();
     }
-  }
+  },
 };

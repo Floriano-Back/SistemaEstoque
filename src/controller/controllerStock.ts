@@ -1,96 +1,69 @@
 import type { Request, Response } from "express";
 import { repositoryStock } from "../repositories/repositoryStock.js";
+import { appError } from "../errors/appError.js";
 
 export const controllerStock = {
   async getAll(_req: Request, res: Response): Promise<void> {
-    try {
-      const items = await repositoryStock.findAll();
-      res.status(200).json(items);
-    } catch (error) {
-      res.status(500).json({ error: "Erro ao buscar itens do estoque." });
-    }
+    const items = await repositoryStock.findAll();
+    res.status(200).json(items);
   },
 
   async getById(req: Request, res: Response): Promise<void> {
-    try {
-      const id = Number(req.params.id);
-      if (isNaN(id)) {
-        res.status(400).json({ error: "ID inválido." });
-        return;
-      }
-
-      const item = await repositoryStock.findById(id);
-      if (!item) {
-        res.status(404).json({ error: "Item não encontrado." });
-        return;
-      }
-
-      res.status(200).json(item);
-    } catch (error) {
-      res.status(500).json({ error: "Erro interno no servidor." });
+    const id = Number(req.params.id);
+    if (isNaN(id)) {
+      throw new appError("ID inválido.", 400);
     }
+
+    const item = await repositoryStock.findById(id);
+    if (!item) {
+      throw new appError("Item não encontrado.", 404);
+    }
+
+    res.status(200).json(item);
   },
 
   async create(req: Request, res: Response): Promise<void> {
-    try {
-      const { name, quantity } = req.body;
-      if (!name || typeof quantity !== "number" || quantity < 0) {
-        res.status(400).json({ error: "Nome e quantidade válida são obrigatórios." });
-        return;
-      }
-
-      const existing = await repositoryStock.findByName(name);
-      if (existing) {
-        res.status(409).json({ error: "Já existe um item com esse nome." });
-        return;
-      }
-
-      const newItem = await repositoryStock.create({ name, quantity });
-      res.status(201).json(newItem);
-    } catch (error) {
-      res.status(500).json({ error: "Erro ao criar item." });
+    const { name, quantity } = req.body;
+    if (!name || typeof quantity !== "number" || quantity < 0) {
+      throw new appError("Nome e quantidade válida são obrigatórios.", 400);
     }
+
+    const existing = await repositoryStock.findByName(name);
+    if (existing) {
+      throw new appError("Já existe um item com esse nome.", 409);
+    }
+
+    const newItem = await repositoryStock.create({ name, quantity });
+    res.status(201).json(newItem);
   },
 
   async updateQuantity(req: Request, res: Response): Promise<void> {
-    try {
-      const id = Number(req.params.id);
-      const { quantity } = req.body;
+    const id = Number(req.params.id);
+    const { quantity } = req.body;
 
-      if (isNaN(id) || typeof quantity !== "number" || quantity < 0) {
-        res.status(400).json({ error: "ID ou quantidade inválidos." });
-        return;
-      }
-
-      const updated = await repositoryStock.updateQuantity(id, quantity);
-      if (!updated) {
-        res.status(404).json({ error: "Item não encontrado." });
-        return;
-      }
-
-      res.status(200).json(updated);
-    } catch (error) {
-      res.status(500).json({ error: "Erro ao atualizar quantidade." });
+    if (isNaN(id) || typeof quantity !== "number" || quantity < 0) {
+      throw new appError("ID ou quantidade inválidos.", 400);
     }
+
+    const updated = await repositoryStock.updateQuantity(id, quantity);
+    if (!updated) {
+      throw new appError("Item não encontrado.", 404);
+    }
+
+    res.status(200).json(updated);
   },
 
   async delete(req: Request, res: Response): Promise<void> {
-    try {
-      const id = Number(req.params.id);
-      if (isNaN(id)) {
-        res.status(400).json({ error: "ID inválido." });
-        return;
-      }
-
-      const deleted = await repositoryStock.deleteById(id);
-      if (!deleted) {
-        res.status(404).json({ error: "Item não encontrado." });
-        return;
-      }
-
-      res.status(204).send();
-    } catch (error) {
-      res.status(500).json({ error: "Erro ao deletar item." });
+    const id = Number(req.params.id);
+    if (isNaN(id)) {
+      throw new appError("ID inválido.", 400);
     }
-  }
+
+    const deleted = await repositoryStock.deleteById(id);
+    if (!deleted) {
+      throw new appError("Item não encontrado.", 404);
+    }
+
+    res.status(204).send();
+  },
 };
