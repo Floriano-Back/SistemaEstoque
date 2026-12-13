@@ -23,7 +23,7 @@ export const controllerClient = {
   },
 
   async create(req: Request, res: Response): Promise<void> {
-    const { name, email } = req.body;
+    const { name, email } = req.body ?? {};
     if (!name || !email) {
       throw new AppError("Nome e e-mail são obrigatórios.", 400);
     }
@@ -39,7 +39,7 @@ export const controllerClient = {
 
   async update(req: Request, res: Response): Promise<void> {
     const id = Number(req.params.id);
-    const { name, email } = req.body;
+    const { name, email } = req.body ?? {};
 
     if (isNaN(id) || typeof name !== "string" || !name.trim() || typeof email !== "string" || !email.trim()) {
       throw new AppError("Nome ou e-mail inválidos.", 400);

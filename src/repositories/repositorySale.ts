@@ -1,5 +1,5 @@
 import { pool } from "../configs/db.js";
-import { appError } from "../errors/appError.js";
+import { AppError } from "../errors/AppError.js";
 
 export interface Sale {
   id: number;
@@ -32,7 +32,7 @@ export const repositorySale = {
         [input.client_id]
       );
       if (clientRes.rowCount === 0) {
-        throw new appError("Cliente não encontrado.", 404);
+        throw new AppError("Cliente não encontrado.", 404);
       }
 
       const stockRes = await client.query<{ quantity: number }>(
@@ -42,11 +42,11 @@ export const repositorySale = {
 
       const product = stockRes.rows[0];
       if (!product) {
-        throw new appError("Produto não encontrado no estoque.", 404);
+        throw new AppError("Produto não encontrado no estoque.", 404);
       }
 
       if (product.quantity < input.quantity) {
-        throw new appError("Quantidade insuficiente em estoque.", 409);
+        throw new AppError("Quantidade insuficiente em estoque.", 409);
       }
 
       await client.query(

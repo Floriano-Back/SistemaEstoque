@@ -1,6 +1,4 @@
 import { pool } from "../configs/db.js";
-import { ForksPoolWorker } from "vitest/node";
-
 export interface Client{
     id: number;
     name: string;

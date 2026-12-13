@@ -23,8 +23,8 @@ export const controllerStock = {
   },
 
   async create(req: Request, res: Response): Promise<void> {
-    const { name, quantity } = req.body;
-    if (!name || typeof quantity !== "number" || quantity < 0) {
+    const { name, quantity } = req.body ?? {};
+    if (!name || !Number.isInteger(quantity) || quantity < 0) {
       throw new AppError("Nome e quantidade válida são obrigatórios.", 400);
     }
 
@@ -39,9 +39,9 @@ export const controllerStock = {
 
   async updateQuantity(req: Request, res: Response): Promise<void> {
     const id = Number(req.params.id);
-    const { quantity } = req.body;
+    const { quantity } = req.body ?? {};
 
-    if (isNaN(id) || typeof quantity !== "number" || quantity < 0) {
+    if (isNaN(id) || !Number.isInteger(quantity) || quantity < 0) {
       throw new AppError("ID ou quantidade inválidos.", 400);
     }
 

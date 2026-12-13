@@ -9,7 +9,7 @@ export const controllerSale = {
   },
 
   async create(req: Request, res: Response): Promise<void> {
-    const { client_id, stock_id, quantity } = req.body;
+    const { client_id, stock_id, quantity } = req.body ?? {};
 
     const isValidInput =
       typeof client_id === "number" &&

@@ -28,11 +28,6 @@ export function errorHandler(
     }
 
     if (pgError.code === "23503") {
-      res.status(400).json({ error: "Referência inválida: registro relacionado não existe." });
-      return;
-    }
-
-    if (pgError.code === "23503") {
       res.status(409).json({ error: "Operação bloqueada: existem registros relacionados." });
       return;
     }
